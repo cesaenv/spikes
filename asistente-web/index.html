@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Asistente personal IA · Celia Sáenz Villalta</title>
+    <meta name="description" content="Por qué hice un asistente que reúne todo mi trabajo, cómo está montado con un modelo local y qué podría ser a escala de una organización." />
+    <link rel="stylesheet" href="https://saenzvillaltacelia.com/theme.css" />
+    <link rel="stylesheet" href="../shared/research.css" />
+    <link rel="icon" href="https://saenzvillaltacelia.com/favicon.svg" type="image/svg+xml" />
+    <script src="../shared/chrome.js"></script>
+    <style>
+      .diagramas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+        gap: 1.5rem 2rem;
+        align-items: start;
+        /* Más ancho que el texto: se centra y sale de la columna del artículo */
+        position: relative;
+        left: 50%;
+        width: min(70rem, calc(100vw - 4rem));
+        transform: translateX(-50%);
+      }
+      .diagrama {
+        display: block;
+        width: 100%;
+        height: auto;
+        font-family: var(--sans);
+      }
+      .dg-box { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+      .dg-bar { fill: var(--accent); }
+      .dg-t { fill: var(--text); font-size: 16px; font-weight: 600; }
+      .dg-s { fill: var(--muted); font-size: 13px; }
+      .dg-sec { fill: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+      .dg-arrow, .dg-dash { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+      .dg-dash { stroke: var(--accent); stroke-dasharray: 5 4; }
+      .dg-head { fill: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main class="container article">
+      <h1>Mi asistente personal IA</h1>
+      <p class="lead">Un asistente que reúne todo mi trabajo en un único punto y lo muestra al público. Es una prueba de concepto, pero funciona en mi web, y puede apuntar a algo más grande.</p>
+      <ul class="tags"><li>RAG</li><li>Modelos locales</li><li>MCP</li><li>Seguridad</li></ul>
+      <ul class="links">
+        <li><a href="https://github.com/cesaenv/spikes/blob/main/docs/asistente-web/ARQUITECTURA.md">Arquitectura</a></li>
+        <li><a href="https://github.com/cesaenv/spikes/blob/main/docs/asistente-web/DESPLIEGUE.md">Despliegue</a></li>
+        <li><a href="https://github.com/cesaenv/spikes/blob/main/docs/asistente-web/RIESGOS.md">Riesgos y controles</a></li>
+      </ul>
+
+      <h2>El valor está en el conjunto</h2>
+      <p>Una filtración de datos asusta, pero casi nunca porque importe lo que una persona concreta haya escrito: lo que tiene valor es el conjunto. Con el conocimiento de un departamento pasa lo mismo. Sus decisiones, su estructura y sus costumbres están repartidas entre repositorios, wikis, tickets y la memoria de quien lleva años allí, y un MCP puede reunirlas en un solo sitio al que preguntar.</p>
+      <p>Cuando alguien se incorpora a un equipo se le hace un <em>on-boarding</em>. Si cada vez trabajamos más con una IA como compañera, ¿por qué no hacérselo también a ella?</p>
+      <p>Este spike es una versión pequeña de esa idea, aplicada a mi propio trabajo.</p>
+
+      <h2>Qué quería conseguir</h2>
+      <p>Mis proyectos viven en repositorios distintos y quería un único punto desde el que cualquiera pudiera conocerlos: se pregunta y se recibe una respuesta con su fuente.</p>
+      <p>El modelo se ejecuta en local. No es la opción más cómoda ni la más potente, pero me interesaba experimentar con modelos locales y ver hasta dónde llegan con un hardware modesto.</p>
+      <table>
+        <tr><th>Datos</th><td>Mis repositorios públicos de GitHub con el topic <code>rag-corpus</code>: ficheros markdown y celdas de texto de los cuadernos.</td></tr>
+        <tr><th>Método</th><td>Un resumen por repositorio, búsqueda por palabras (BM25) con enrutado por embeddings, y un modelo pequeño local que responde solo con los fragmentos recuperados.</td></tr>
+        <tr><th>Servidor</th><td>Un miniPC de 4 núcleos y 8 GB sin GPU, detrás de un túnel de Cloudflare.</td></tr>
+        <tr><th>Resultado</th><td>En producción desde el 29 de noviembre de 2026. Entre 11 y 31 s por pregunta con los modelos calientes.</td></tr>
+      </table>
+
+      <h2>Cómo encaja todo</h2>
+      <figure>
+        <div class="diagramas">
+<svg class="diagrama" viewBox="0 0 480 474" role="img" aria-label="1 · CORPUS · CADA DÍA EN GITHUB: Repositorios públicos, Action diaria, Resumen por repositorio, corpus/.">
+<defs><marker id="dg-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="dg-sec" x="20" y="30">1 · CORPUS · CADA DÍA EN GITHUB</text>
+<rect class="dg-box" x="20" y="48" width="440" height="54"/><rect class="dg-bar" x="20" y="48" width="4" height="54"/><text class="dg-t" x="40" y="71">Repositorios públicos</text><text class="dg-s" x="40" y="90">con el topic rag-corpus</text>
+<rect class="dg-box" x="20" y="130" width="440" height="54"/><rect class="dg-bar" x="20" y="130" width="4" height="54"/><text class="dg-t" x="40" y="153">Action diaria</text><text class="dg-s" x="40" y="172">descarga .md y cuadernos si hay commits nuevos</text>
+<line class="dg-arrow" x1="240" y1="104" x2="240" y2="127" marker-end="url(#dg-m1)"/>
+<rect class="dg-box" x="20" y="212" width="440" height="54"/><rect class="dg-bar" x="20" y="212" width="4" height="54"/><text class="dg-t" x="40" y="235">Resumen por repositorio</text><text class="dg-s" x="40" y="254">Gemini (nivel gratuito), solo si cambian las fuentes</text>
+<line class="dg-arrow" x1="240" y1="186" x2="240" y2="209" marker-end="url(#dg-m1)"/>
+<rect class="dg-box" x="20" y="294" width="440" height="54"/><rect class="dg-bar" x="20" y="294" width="4" height="54"/><text class="dg-t" x="40" y="317">corpus/</text><text class="dg-s" x="40" y="336">markdown con cabecera de fuente y un resumen por repo</text>
+<line class="dg-arrow" x1="240" y1="268" x2="240" y2="291" marker-end="url(#dg-m1)"/>
+</svg>
+<svg class="diagrama" viewBox="0 0 480 474" role="img" aria-label="2 · UNA PREGUNTA · EN TIEMPO REAL: Visitante, Cloudflare, API, Recuperación, Modelo local.">
+<defs><marker id="dg-m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="dg-sec" x="20" y="30">2 · UNA PREGUNTA · EN TIEMPO REAL</text>
+<rect class="dg-box" x="20" y="48" width="440" height="54"/><rect class="dg-bar" x="20" y="48" width="4" height="54"/><text class="dg-t" x="40" y="71">Visitante</text><text class="dg-s" x="40" y="90">widget en la web + Turnstile</text>
+<rect class="dg-box" x="20" y="130" width="440" height="54"/><rect class="dg-bar" x="20" y="130" width="4" height="54"/><text class="dg-t" x="40" y="153">Cloudflare</text><text class="dg-s" x="40" y="172">túnel saliente y límite de peticiones</text>
+<line class="dg-arrow" x1="240" y1="104" x2="240" y2="127" marker-end="url(#dg-m2)"/>
+<rect class="dg-box" x="20" y="212" width="440" height="54"/><rect class="dg-bar" x="20" y="212" width="4" height="54"/><text class="dg-t" x="40" y="235">API</text><text class="dg-s" x="40" y="254">captcha, límites, filtros y registro</text>
+<line class="dg-arrow" x1="240" y1="186" x2="240" y2="209" marker-end="url(#dg-m2)"/>
+<rect class="dg-box" x="20" y="294" width="440" height="54"/><rect class="dg-bar" x="20" y="294" width="4" height="54"/><text class="dg-t" x="40" y="317">Recuperación</text><text class="dg-s" x="40" y="336">BM25 + embeddings (bge-m3) sobre el corpus</text>
+<line class="dg-arrow" x1="240" y1="268" x2="240" y2="291" marker-end="url(#dg-m2)"/>
+<rect class="dg-box" x="20" y="376" width="440" height="54"/><rect class="dg-bar" x="20" y="376" width="4" height="54"/><text class="dg-t" x="40" y="399">Modelo local</text><text class="dg-s" x="40" y="418">qwen2.5:3b en Ollama, citas validadas por el programa</text>
+<line class="dg-arrow" x1="240" y1="350" x2="240" y2="373" marker-end="url(#dg-m2)"/>
+<text class="dg-s" x="20" y="458">La respuesta vuelve en streaming, con las fuentes citadas.</text>
+</svg>
+</div>
+        <figcaption>Dos caminos independientes: el corpus se regenera cada día en GitHub, y las preguntas se responden en tiempo real en mi servidor, leyendo ese corpus en el paso de recuperación.</figcaption>
+      </figure>
+
+      <h2>El problema: respuestas a medias</h2>
+      <p>La primera versión pasaba al modelo fragmentos de los <code>.md</code> sin tratar, y casi siempre las respuestas se quedaban a medias. Los markdown de un repositorio son sobre todo texto operativo (instalación, comandos, tablas, notas) y llevan poca información esencial. Un modelo de 3 000 millones de parámetros no consigue sacar una conclusión de tanto ruido.</p>
+      <p>La solución fue darle una versión destilada: un paso nuevo en la pipeline que resume cada repositorio quedándose con lo esencial. Ese resumen requería un modelo más capaz que el mío, así que uso la API gratuita de Gemini. Encaja bien por tres motivos: mis repositorios apenas cambian de un día a otro, cada llamada gasta muy pocos tokens y la pipeline solo la hace si el contenido ha cambiado (detectandose con su hash).</p>
+      <p>Cada resumen se usa dos veces: abre el contexto que recibe el modelo y sirve para decidir de qué repositorio habla la pregunta.</p>
+
+      <h2>Buscar bien con un modelo pequeño</h2>
+      <p>La búsqueda por palabras no relaciona «formación» con «cursa el máster». Por eso, además de BM25, comparo la pregunta con esos resúmenes usando embeddings (<code>bge-m3</code>). Son pocos vectores, se cachean y bastan para decidir de qué repositorio habla la pregunta. Con ese repositorio al frente, el modelo recibe cuatro fragmentos numerados, como datos y no como instrucciones.</p>
+
+      <h2>Que no invente</h2>
+      <p>No le dejo decidir las fuentes. El programa comprueba que cada cita apunta a un fragmento recuperado, quita las que no, y elige la lista de fuentes que se enseña. Si el modelo responde que no lo sabe, se sustituye por un mensaje fijo con mi enlace de contacto. Un conjunto de preguntas de referencia, algunas con «no lo sé» como respuesta correcta, mide la recuperación y las respuestas.</p>
+
+      <h2>Publicarlo sin abrir mi casa</h2>
+      <ul>
+        <li>Entrada por un túnel de Cloudflare: el servidor solo abre conexiones de salida y no hay puertos abiertos.</li>
+        <li>Turnstile en cada pregunta, límite por IP, regla de límite en Cloudflare y una sola generación a la vez.</li>
+        <li>Topes de coste: 300 tokens de salida y 90 s de timeout hacia el modelo.</li>
+        <li>Registro con la IP en forma de hash con sal y borrado a los 30 días.</li>
+      </ul>
+      <p>El detalle, con los motivos de cada decisión y lo que cambió respecto al plan, está en el <a href="https://github.com/cesaenv/spikes/blob/main/docs/asistente-web/DESPLIEGUE.md">documento de despliegue</a>.</p>
+
+      <h2>Lo que mide</h2>
+      <table>
+        <tr><th>Velocidad</th><td>Unos 8,5 tokens por segundo, el doble de lo que había estimado.</td></tr>
+        <tr><th>En frío</th><td>Unos 36 s hasta el primer token si los modelos no están en memoria.</td></tr>
+        <tr><th>En caliente</th><td>Entre 11 y 31 s por pregunta completa.</td></tr>
+        <tr><th>Memoria</th><td>Con los dos modelos cargados queda poco margen en el equipo.</td></tr>
+      </table>
+
+      <h2>Una prueba de concepto, y lo que podría ser</h2>
+      <p>Esto es una prueba de concepto: ya sirve como asistente de una web, pero la idea tiene más recorrido. Si en lugar de mis repositorios se reunieran todos los de una organización, el resultado podría ser un MCP que diera a la IA tres cosas:</p>
+      <ol>
+        <li><strong>Memoria de decisiones.</strong> Qué se decidió en un departamento a lo largo del tiempo y, sobre todo, por qué. Con ese contexto la IA decide mejor y no propone lo que ya se descartó.</li>
+        <li><strong>Mapa de proyectos.</strong> Dónde está cada repositorio y cómo se organiza, sin tener que explicárselo en cada conversación.</li>
+        <li><strong>Inventario de recursos.</strong> Clústeres de Kubernetes, dónde se guardan los secretos (por ejemplo en Vault: su ubicación, nunca su contenido) y la configuración de los repositorios.</li>
+      </ol>
+      <p>En conjunto, es darle a la IA lo que la persona desarrolladora ya sabe y lleva en la cabeza: un <em>on-boarding</em> para el asistente. Mi versión es solo un spike: utiliza un modelo sencillo y documentos que ya hago públicos en mi GitHub. Para nada es algo que alguien pueda utilizar como compañero de trabajo.</p>
+
+      <h2>Conclusión</h2>
+      <p>Un modelo pequeño y local da para un asistente útil si lo que se le pide es poco. Lo que más me enseñó este proyecto es que la calidad de la respuesta depende más de qué información se le da que del modelo: pasar de trozos de markdown a un resumen por repositorio cambió más que cualquier ajuste. Los límites son claros: es lento, el primer visitante tras un rato de inactividad espera más, y los filtros por patrones solo protegen en parte.</p>
+      <p>El código del asistente está en un repositorio privado, pero, si quieres echarle un vistazo, <a href="https://saenzvillaltacelia.com/es/contacto/">escríbeme desde la página de contacto de mi web</a> y te daré acceso :).</p>
+    </main>
+  </body>
+</html>
