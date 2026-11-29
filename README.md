@@ -6,6 +6,7 @@ Por ahora:
 
 - Humanos frente a bots (clustering de sesiones de un log web)
 - Reconocer dígitos (CNN sobre MNIST con demo de dibujo en el navegador)
+- Cómo está montado el asistente de mi web (RAG con un modelo local; documentos de arquitectura, despliegue y riesgos en `docs/asistente-web/`)
 
 ## Cómo está organizado
 
