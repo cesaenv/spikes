@@ -11,6 +11,8 @@
 
   // Ruta de la raíz del sitio, a partir de dónde está este script
   var base = new URL('../', document.currentScript.src).href;
+  // Carpeta del widget del asistente (submódulo en vendor/), a partir de este script.
+  var widgetDir = new URL('../vendor/assistant-widget/', document.currentScript.src).href;
   var local = location.hostname === 'localhost';
   var web = local ? 'http://localhost:4321/es/' : 'https://cesaenv.github.io/es/';
 
@@ -49,6 +51,7 @@
       '<svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>' +
       '</button></div>';
     document.body.insertBefore(header, document.body.firstChild);
+    loadAssistant();
 
     var button = header.querySelector('.theme');
     function sync() {
@@ -63,6 +66,27 @@
       sync();
     });
     sync();
+  }
+
+  // Asistente: CSS y JS del widget compartido y una burbuja de chat en la esquina.
+  // Se monta tras cargar el script; en ?demo build() ya sale antes y no llega aquí.
+  function loadAssistant() {
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = widgetDir + 'assistant-widget.css';
+    document.head.append(css);
+    var js = document.createElement('script');
+    js.src = widgetDir + 'assistant-widget.js';
+    js.onload = function () {
+      var el = document.createElement('div');
+      document.body.append(el);
+      window.AssistantWidget.mount(el, {
+        endpoint: local ? 'http://localhost:8000' : 'https://asistente.saenzvillaltacelia.com',
+        siteKey: '0x4AAAAAAGYLK1B-xhBW0dm3',
+        lang: 'es',
+      });
+    };
+    document.head.append(js);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);

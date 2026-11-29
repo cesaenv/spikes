@@ -1,0 +1,3 @@
+[submodule "vendor/assistant-widget"]
+	path = vendor/assistant-widget
+	url = https://github.com/cesaenv/assistant-widget.git
